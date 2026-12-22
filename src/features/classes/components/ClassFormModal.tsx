@@ -12,7 +12,6 @@ import { parseScheduleDays } from '@/src/utils/scheduleUtils';
 import { buildScheduleDetailsFromClass, formatClassScheduleString } from '@/src/utils/classScheduleUtils';
 import { calcMinutesBetween } from '@/src/utils/timeUtils';
 import { ModalPortal } from '@/components/modal-portal';
-import { getCenters } from '@/src/services/centerService';
 import { StaffService } from '@/src/services/staffService';
 import { ClassService } from '@/src/services/classService';
 import { getSessionsByClass } from '@/src/services/sessionService';
@@ -27,6 +26,7 @@ export interface ClassFormModalProps {
 
 export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClose, onSubmit }) => {
   const initialSchedule = buildScheduleDetailsFromClass(classData?.schedule, classData?.scheduleDetails);
+  const [tuitionFeeInput, setTuitionFeeInput] = useState<string | null>(null);
 
   const formatNumber = (num: number | undefined) => {
     if (num === undefined || num === 0) return '';
@@ -40,8 +40,6 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
 
   const [formData, setFormData] = useState({
     name: classData?.name || '',
-    branch: classData?.branch || '',
-    ageGroup: classData?.ageGroup || '',
     teacher: classData?.teacher || '',
     assistant: classData?.assistant || '',
     foreignTeacher: classData?.foreignTeacher || '',
@@ -107,7 +105,6 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
   // Dropdown options
   const [staffList, setStaffList] = useState<{ id: string; name: string; position: string }[]>([]);
   const [roomList, setRoomList] = useState<{ id: string; name: string }[]>([]);
-  const [centerList, setCenterList] = useState<{ id: string; name: string }[]>([]);
 
   // All classes for room conflict validation
   const [allClasses, setAllClasses] = useState<{ id: string; room: string; schedule: string; scheduleDays?: string[] }[]>([]);
@@ -170,19 +167,11 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
     }
   };
 
-  // Predefined options
-  const ageGroupOptions = [
-    '2009-2010', '2010-2011', '2011-2012', '2012-2013', '2013-2014', '2014-2015',
-    '2015-2016', '2016-2017', '2017-2018', '2018-2019', '2019-2020',
-    '2020-2021', '2021-2022', '2022-2023', '2023-2024', '2024-2025'
-  ];
-
   useEffect(() => {
     const fetchDropdownData = async () => {
       try {
-        const [staff, centers, classes] = await Promise.all([
+        const [staff, classes] = await Promise.all([
           StaffService.getStaff(),
-          getCenters(),
           ClassService.getClasses(),
         ]);
 
@@ -192,15 +181,6 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
             name: s.name || '',
             position: s.position || '',
           }))
-        );
-
-        setCenterList(
-          centers
-            .filter((c) => c.status === 'Active')
-            .map((c) => ({
-              id: c.id || c.name,
-              name: c.name,
-            }))
         );
 
         setAllClasses(
@@ -438,17 +418,6 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
     }
   };
 
-  // Update a specific day's schedule config
-  const updateDaySchedule = (day: string, field: keyof DayScheduleConfig, value: any) => {
-    setScheduleDetailsByDay(prev => ({
-      ...prev,
-      [day]: {
-        ...prev[day],
-        [field]: value,
-      }
-    }));
-  };
-
   const updateDayClassTime = (day: string, field: 'startTime' | 'endTime', value: string) => {
     setScheduleDetailsByDay(prev => ({
       ...prev,
@@ -471,9 +440,8 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
         if (day !== sourceDay) {
           newDetails[day] = {
             ...getDayConfig(day),
-            ...source,
-            dayOfWeek: day,
-            dayLabel: getDayLabel(day),
+            startTime: source.startTime,
+            endTime: source.endTime,
           };
         }
       });
@@ -639,8 +607,8 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
 
     const submitData: any = {
       name: formData.name,
-      branch: formData.branch,
-      ageGroup: formData.ageGroup,
+      branch: classData?.branch || '',
+      ageGroup: classData?.ageGroup || '',
       curriculum: formData.curriculum,
       progress: formData.progress,
       totalSessions: formData.totalSessions,
@@ -735,21 +703,6 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
               />
             </div>
 
-            {/* Cơ sở */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Cơ sở</label>
-              <select
-                value={formData.branch}
-                onChange={(e) => setFormData({ ...formData, branch: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-              >
-                <option value="">-- Chọn cơ sở --</option>
-                {centerList.map(c => (
-                  <option key={c.id} value={c.name}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-
             {/* Giáo viên */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Giáo viên *</label>
@@ -790,26 +743,18 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
               <label className="block text-sm font-medium text-gray-700 mb-1">Học phí (VNĐ)</label>
               <input
                 type="text"
-                value={formatNumber(formData.tuitionFee)}
-                onChange={(e) => setFormData({ ...formData, tuitionFee: parseNumber(e.target.value) })}
+                inputMode="numeric"
+                value={tuitionFeeInput ?? formatNumber(formData.tuitionFee)}
+                onFocus={() => setTuitionFeeInput(formData.tuitionFee ? String(formData.tuitionFee) : '')}
+                onBlur={() => setTuitionFeeInput(null)}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/[^0-9]/g, '');
+                  setTuitionFeeInput(digits);
+                  setFormData(prev => ({ ...prev, tuitionFee: parseNumber(digits) }));
+                }}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
                 placeholder="VD: 3.600.000"
               />
-            </div>
-
-            {/* Độ tuổi */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Độ tuổi</label>
-              <select
-                value={formData.ageGroup}
-                onChange={(e) => setFormData({ ...formData, ageGroup: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-              >
-                <option value="">-- Chọn độ tuổi --</option>
-                {ageGroupOptions.map(age => (
-                  <option key={age} value={age}>{age}</option>
-                ))}
-              </select>
             </div>
 
             {/* Ngày học */}
@@ -837,7 +782,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
             </div>
 
             {/* Thời gian học chung */}
-            {formData.scheduleDays.length > 0 && (
+            {classData && formData.scheduleDays.length > 0 && (
               <div className="col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Thời gian học</label>
                 <div className="grid grid-cols-2 gap-3">
@@ -877,7 +822,6 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
                     <p className="text-xs text-orange-500 italic">Vui lòng chọn ngày học ở trên trước</p>
                   ) : (
                     <>
-                      <p className="text-xs text-gray-500">Cấu hình giáo viên cho từng ngày học</p>
                       {formData.scheduleDays.map((day, idx) => {
                         const dayConfig = getDayConfig(day);
                         return (
@@ -901,45 +845,6 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
                                 <input type="time" step={900} value={dayConfig.endTime || ''} onChange={(e) => updateDayClassTime(day, 'endTime', e.target.value)} className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs" />
                               </div>
                             </div>
-                            <div className="grid grid-cols-2 gap-2">
-                              <div>
-                                <label className="block text-xs text-green-600 mb-1">GV Việt Nam</label>
-                                <select value={dayConfig.teacher || ''} onChange={(e) => updateDaySchedule(day, 'teacher', e.target.value)} className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs">
-                                  <option value="">-- Không --</option>
-                                  {vietnameseTeachers.map(t => (<option key={t.id} value={t.name}>{t.name}</option>))}
-                                </select>
-                                {dayConfig.teacher && (
-                                  <div className="flex items-center gap-1 mt-1">
-                                    <input type="time" step={900} value={dayConfig.teacherStartTime || ''} onChange={(e) => { const s = e.target.value; updateDaySchedule(day, 'teacherStartTime', s); updateDaySchedule(day, 'teacherDuration', calcMinutesBetween(s, dayConfig.teacherEndTime || '')); }} className="flex-1 min-w-0 px-1 py-1 border border-gray-300 rounded text-xs" />
-                                    <span className="text-xs text-gray-400">-</span>
-                                    <input type="time" step={900} value={dayConfig.teacherEndTime || ''} onChange={(e) => { const end = e.target.value; updateDaySchedule(day, 'teacherEndTime', end); updateDaySchedule(day, 'teacherDuration', calcMinutesBetween(dayConfig.teacherStartTime || '', end)); }} className="flex-1 min-w-0 px-1 py-1 border border-gray-300 rounded text-xs" />
-                                    <span className="text-xs text-gray-500 whitespace-nowrap">{dayConfig.teacherDuration || 0}p</span>
-                                  </div>
-                                )}
-                              </div>
-                              <div>
-                                <label className="block text-xs text-blue-600 mb-1">Trợ giảng</label>
-                                <select value={dayConfig.assistant || ''} onChange={(e) => updateDaySchedule(day, 'assistant', e.target.value)} className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs">
-                                  <option value="">-- Không --</option>
-                                  {assistants.map(t => (<option key={t.id} value={t.name}>{t.name}</option>))}
-                                </select>
-                                {dayConfig.assistant && (
-                                  <div className="flex items-center gap-1 mt-1">
-                                    <input type="time" step={900} value={dayConfig.assistantStartTime || ''} onChange={(e) => { const s = e.target.value; updateDaySchedule(day, 'assistantStartTime', s); updateDaySchedule(day, 'assistantDuration', calcMinutesBetween(s, dayConfig.assistantEndTime || '')); }} className="flex-1 min-w-0 px-1 py-1 border border-gray-300 rounded text-xs" />
-                                    <span className="text-xs text-gray-400">-</span>
-                                    <input type="time" step={900} value={dayConfig.assistantEndTime || ''} onChange={(e) => { const end = e.target.value; updateDaySchedule(day, 'assistantEndTime', end); updateDaySchedule(day, 'assistantDuration', calcMinutesBetween(dayConfig.assistantStartTime || '', end)); }} className="flex-1 min-w-0 px-1 py-1 border border-gray-300 rounded text-xs" />
-                                    <span className="text-xs text-gray-500 whitespace-nowrap">{dayConfig.assistantDuration || 0}p</span>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                            <div className="mt-2">
-                              <label className="block text-xs text-gray-500 mb-1">Phòng học</label>
-                              <select value={dayConfig.room || ''} onChange={(e) => updateDaySchedule(day, 'room', e.target.value)} className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs">
-                                <option value="">-- Mặc định --</option>
-                                {roomList.map(r => (<option key={r.id} value={r.name}>{r.name}</option>))}
-                              </select>
-                            </div>
                           </div>
                         );
                       })}
@@ -948,6 +853,8 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
                 </div>
             </div>
 
+            {classData && (
+            <>
             {/* Phòng học */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Phòng học</label>
@@ -984,6 +891,9 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({ classData, onClo
                 </ModalPortal>
               )}
             </div>
+
+            </>
+            )}
 
             {/* Ngày bắt đầu */}
             <div>

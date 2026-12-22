@@ -283,45 +283,6 @@ export const TuitionExport: React.FC = () => {
               <p className="mt-1 text-lg font-bold text-amber-800">{formatCurrency(summary.unitPrice)}</p>
             </div>
           </div>
-
-          <div className="overflow-hidden rounded-lg border border-gray-100">
-            <table className="min-w-full divide-y divide-gray-100 text-sm">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">Ngày</th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">Buổi</th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">Trạng thái</th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">Đơn giá</th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">Thành tiền</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 bg-white">
-                {summary.rows.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
-                      Chưa có dữ liệu điểm danh trong tháng đã chọn.
-                    </td>
-                  </tr>
-                ) : (
-                  summary.rows.map((row) => (
-                    <tr key={row.id}>
-                      <td className="px-4 py-3 text-gray-900">{formatDate(row.date)}</td>
-                      <td className="px-4 py-3 text-gray-600">{row.sessionNumber || '-'}</td>
-                      <td className="px-4 py-3 text-gray-600">{row.status || '-'}</td>
-                      <td className="px-4 py-3 text-right text-gray-600">{formatCurrency(row.unitPrice)}</td>
-                      <td className="px-4 py-3 text-right font-medium text-gray-900">{formatCurrency(row.amount)}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-              <tfoot className="bg-gray-50">
-                <tr>
-                  <td colSpan={4} className="px-4 py-3 text-right font-semibold text-gray-700">Tổng cộng</td>
-                  <td className="px-4 py-3 text-right font-bold text-[#A95A00]">{formatCurrency(summary.totalAmount)}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
         </div>
       ) : (
         <div className="rounded-lg border border-gray-100 bg-white p-8 text-center text-sm text-gray-500 shadow-sm">

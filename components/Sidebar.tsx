@@ -18,7 +18,6 @@ import {
   User,
   Key,
   LogOut,
-  Clock,
   Wifi
 } from 'lucide-react';
 import { MenuItem } from '../types';
@@ -89,12 +88,6 @@ const menuItems: MenuItem[] = [
     path: '/'
   },
   {
-    id: 'checkin',
-    label: 'Chấm công',
-    icon: Clock,
-    path: '/checkin'
-  },
-  {
     id: 'training',
     label: 'Đào Tạo',
     icon: BookOpen,
@@ -102,7 +95,6 @@ const menuItems: MenuItem[] = [
       { id: 'classes', label: 'Lớp học', path: '/training/classes', icon: ChevronRight },
       { id: 'schedule', label: 'Thời khóa biểu', path: '/training/schedule', icon: ChevronRight },
       { id: 'attendance', label: 'Điểm danh', path: '/training/attendance', icon: ChevronRight },
-      { id: 'tutoring', label: 'Lịch bồi', path: '/training/tutoring', icon: ChevronRight },
       { id: 'tuition-export', label: 'Xuất học phí', path: '/training/tuition-export', icon: ChevronRight },
       { id: 'homework', label: 'Bài tập về nhà', path: '/training/homework', icon: ChevronRight },
       { id: 'materials', label: 'Học liệu', path: '/training/homework?tab=materials', icon: ChevronRight },

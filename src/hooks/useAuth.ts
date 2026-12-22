@@ -10,6 +10,18 @@ export const useAuth = () => {
     const unsubscribe = AuthService.onAuthStateChange((authUser) => {
       setUser(authUser);
       setLoading(false);
+
+      // Session in localStorage may predate the staff record (no staffData),
+      // which makes permissions fall back to "tro_giang". Re-hydrate it.
+      if (authUser) {
+        AuthService.refreshStaffData(authUser)
+          .then((updated) => {
+            if (updated) setUser(updated);
+          })
+          .catch((err) => {
+            console.warn('Could not refresh staff profile:', err);
+          });
+      }
     });
 
     return () => unsubscribe();

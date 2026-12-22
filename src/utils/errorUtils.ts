@@ -42,6 +42,7 @@ const MESSAGE_PATTERNS: Array<[RegExp, string]> = [
   [/failed to fetch|network/i, 'Lỗi kết nối mạng. Kiểm tra internet hoặc URL Supabase.'],
   [/missing.*supabase/i, 'Chưa cấu hình Supabase (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY)'],
   [/authenticate_user/i, 'Chưa cấu hình đăng nhập. Chạy docs/supabase-users-auth-migration.sql trong Supabase SQL Editor.'],
+  [/permission denied for table|42501/i, 'Tài khoản anon chưa có quyền truy cập bảng dữ liệu. Chạy docs/supabase-grant-anon-permissions.sql trong Supabase SQL Editor.'],
 ];
 
 const DEFAULT_ERROR = 'Đã xảy ra lỗi. Vui lòng thử lại';

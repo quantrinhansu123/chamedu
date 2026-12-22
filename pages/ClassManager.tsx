@@ -782,26 +782,6 @@ export const ClassManager: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <ImportExportButtons
-            data={classes}
-            prepareExport={prepareClassExport}
-            exportFileName="DanhSachLopHoc"
-            fields={CLASS_FIELDS}
-            mapping={CLASS_MAPPING}
-            onImport={handleImportClass}
-            templateFileName="MauNhapLopHoc"
-            entityName="lớp học"
-          />
-          {canDeleteClass && (
-            <button
-              onClick={handleBulkDelete}
-              disabled={bulkDeleting || selectedClassIds.length === 0}
-              className="flex items-center gap-2 bg-red-600 text-white px-5 py-2.5 rounded-md hover:bg-red-700 transition-colors text-sm font-semibold disabled:opacity-50"
-            >
-              <Trash size={18} />
-              {bulkDeleting ? 'Đang xóa...' : `Xóa đã chọn (${selectedClassIds.length})`}
-            </button>
-          )}
           {canCreateClass && (
             <button 
               onClick={() => setShowCreateModal(true)}
@@ -897,16 +877,7 @@ export const ClassManager: React.FC = () => {
                 )}
                 <th className="px-4 py-4 w-16">STT</th>
                 <th className="px-4 py-4 min-w-[150px]">Lớp học</th>
-                {viewMode === 'stats' ? (
-                  <>
-                    <th className="px-3 py-4 text-center whitespace-nowrap">Tổng</th>
-                    <th className="px-3 py-4 text-center whitespace-nowrap">Học thử</th>
-                    <th className="px-3 py-4 text-center whitespace-nowrap">Đang học</th>
-                    <th className="px-3 py-4 text-center whitespace-nowrap">Nợ phí</th>
-                    <th className="px-3 py-4 text-center whitespace-nowrap">Bảo lưu</th>
-                    <th className="px-3 py-4 text-center whitespace-nowrap" title="Buổi còn lại (TT nợ HV)">Buổi còn</th>
-                  </>
-                ) : (
+                {viewMode === 'curriculum' && (
                   <th className="px-4 py-4">Độ tuổi</th>
                 )}
                 <th className="px-4 py-4 min-w-[200px]">Tên giáo viên / Lịch học</th>
@@ -968,24 +939,7 @@ export const ClassManager: React.FC = () => {
                       )}
                     </td>
 
-                    {viewMode === 'stats' ? (
-                      <>
-                        <td className="px-4 py-4 text-center font-medium">{getClassCounts(cls.id).total}</td>
-                        <td className="px-4 py-4 text-center text-purple-600">{getClassCounts(cls.id).trial}</td>
-                        <td className="px-4 py-4 text-center text-green-600">{getClassCounts(cls.id).active}</td>
-                        <td className="px-4 py-4 text-center text-red-600">{getClassCounts(cls.id).debt}</td>
-                        <td className="px-4 py-4 text-center text-orange-600">{getClassCounts(cls.id).reserved}</td>
-                        <td className="px-4 py-4 text-center">
-                          {getClassCounts(cls.id).remainingSessions > 0 ? (
-                            <span className="px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs font-bold" title={`~${(getClassCounts(cls.id).remainingValue / 1000000).toFixed(1)}tr`}>
-                              {getClassCounts(cls.id).remainingSessions}
-                            </span>
-                          ) : (
-                            <span className="text-gray-300">-</span>
-                          )}
-                        </td>
-                      </>
-                    ) : (
+                    {viewMode === 'curriculum' && (
                       <td className="px-4 py-4 text-gray-700">
                         {cls.ageGroup ? (() => {
                           // Convert year range to age range (e.g., "2017-2018" -> "6-7 tuổi")
@@ -1135,7 +1089,7 @@ export const ClassManager: React.FC = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={viewMode === 'stats' ? (canDeleteClass ? 11 : 10) : (canDeleteClass ? 10 : 9)} className="px-6 py-12 text-center text-gray-500">
+                  <td colSpan={viewMode === 'stats' ? (canDeleteClass ? 7 : 6) : (canDeleteClass ? 10 : 9)} className="px-6 py-12 text-center text-gray-500">
                     <BookOpen size={32} className="mx-auto mb-2 opacity-30" />
                     <p>Chưa có lớp học nào</p>
                     {canCreateClass && (

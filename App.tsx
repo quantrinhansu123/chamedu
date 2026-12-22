@@ -13,7 +13,6 @@ const ClassManager = lazy(() => import('./pages/ClassManager').then(m => ({ defa
 const StudentManager = lazy(() => import('./pages/StudentManager').then(m => ({ default: m.StudentManager })));
 const TrialStudents = lazy(() => import('./pages/TrialStudents').then(m => ({ default: m.TrialStudents })));
 const Schedule = lazy(() => import('./pages/Schedule').then(m => ({ default: m.Schedule })));
-const TutoringManager = lazy(() => import('./pages/TutoringManager').then(m => ({ default: m.TutoringManager })));
 const TuitionExport = lazy(() => import('./pages/TuitionExport').then(m => ({ default: m.TuitionExport })));
 const AttendanceHistory = lazy(() => import('./pages/AttendanceHistory').then(m => ({ default: m.AttendanceHistory })));
 const Attendance = lazy(() => import('./pages/Attendance').then(m => ({ default: m.Attendance })));
@@ -44,7 +43,6 @@ const CenterSettings = lazy(() => import('./pages/CenterSettings').then(m => ({ 
 const HomeworkManager = lazy(() => import('./pages/HomeworkManager').then(m => ({ default: m.HomeworkManager })));
 const MonthlyReport = lazy(() => import('./pages/MonthlyReport').then(m => ({ default: m.MonthlyReport })));
 const Login = lazy(() => import('./pages/Login').then(m => ({ default: m.Login })));
-const CheckInPage = lazy(() => import('./pages/CheckInPage').then(m => ({ default: m.CheckInPage })));
 const WifiManager = lazy(() => import('./pages/WifiManager').then(m => ({ default: m.WifiManager })));
 const ProfileSettings = lazy(() => import('./pages/ProfileSettings').then(m => ({ default: m.ProfileSettings })));
 const ChangePassword = lazy(() => import('./pages/ChangePassword').then(m => ({ default: m.ChangePassword })));
@@ -127,7 +125,6 @@ const App: React.FC = () => {
                 <Route path="/training/schedule" element={<Schedule />} />
                 <Route path="/training/attendance" element={<Attendance />} />
                 <Route path="/training/attendance-today" element={<TodayAttendance />} />
-                <Route path="/training/tutoring" element={<TutoringManager />} />
                 <Route path="/training/tuition-export" element={<TuitionExport />} />
                 <Route path="/training/homework" element={<HomeworkManager />} />
                 <Route path="/training/attendance-history" element={<AttendanceHistory />} />
@@ -174,9 +171,6 @@ const App: React.FC = () => {
                 <Route path="/settings/wifi" element={<WifiManager />} />
                 <Route path="/settings/profile" element={<ProfileSettings />} />
                 <Route path="/settings/change-password" element={<ChangePassword />} />
-
-                {/* CheckIn Route */}
-                <Route path="/checkin" element={<CheckInPage />} />
 
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

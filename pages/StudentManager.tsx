@@ -78,8 +78,6 @@ export const StudentManager: React.FC<StudentManagerProps> = ({
   const [bulkSyncing, setBulkSyncing] = useState(false);
   
   // Post-creation modal state
-  const [showPostCreateModal, setShowPostCreateModal] = useState(false);
-  const [newlyCreatedStudent, setNewlyCreatedStudent] = useState<Student | null>(null);
 
   // Expanded sections state
   const [expandedEnrollment, setExpandedEnrollment] = useState(false);
@@ -285,35 +283,14 @@ export const StudentManager: React.FC<StudentManagerProps> = ({
 
   const handleCreateStudent = async (data: Omit<Student, 'id'>) => {
     try {
-      const newStudent = await createStudent(data);
+      await createStudent(data);
       setShowCreateModal(false);
-      // Show post-creation modal with options
-      if (newStudent) {
-        setNewlyCreatedStudent({ ...data, id: newStudent } as Student);
-        setShowPostCreateModal(true);
-      }
     } catch (err) {
       console.error('Error creating student:', err);
       alert('Không thể tạo học viên. Vui lòng thử lại.');
     }
   };
   
-  const handlePostCreateEnroll = () => {
-    if (newlyCreatedStudent) {
-      setActionStudent(newlyCreatedStudent);
-      setShowPostCreateModal(false);
-      setShowEnrollmentModal(true);
-    }
-  };
-  
-  const handlePostCreateContract = () => {
-    if (newlyCreatedStudent) {
-      setShowPostCreateModal(false);
-      // Navigate to contract page with student info
-      navigate(`/contracts/new?studentId=${newlyCreatedStudent.id}&studentName=${encodeURIComponent(newlyCreatedStudent.fullName || '')}`);
-    }
-  };
-
   const handleUpdateStudent = async (id: string, data: Partial<Student>) => {
     try {
       // Check if sessions changed to create enrollment record
@@ -581,57 +558,12 @@ export const StudentManager: React.FC<StudentManagerProps> = ({
             ))}
           </select>
 
-          <ImportExportButtons
-            data={students}
-            prepareExport={prepareStudentExport}
-            exportFileName="DanhSachHocVien"
-            fields={STUDENT_FIELDS}
-            mapping={STUDENT_MAPPING}
-            onImport={handleImportStudents}
-            templateFileName="MauNhapHocVien"
-            entityName="học viên"
-          />
-
-          {/* Nút đồng bộ tính toán (bulk) */}
-          {canEditStudent && (
-            <button
-              onClick={handleBulkSyncCalculatedFields}
-              disabled={bulkSyncing || selectedStudentIds.length === 0}
-              className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium disabled:opacity-50"
-              title="Tính lại Đã điểm danh/Còn lại/Trạng thái theo dữ liệu điểm danh"
-            >
-              <RefreshCw size={16} />
-              {bulkSyncing ? 'Đang đồng bộ...' : `Đồng bộ (${selectedStudentIds.length})`}
-            </button>
-          )}
-
-          {/* Nút xóa đã chọn - chỉ hiện khi có quyền xóa */}
-          {canDeleteStudent && (
-            <button 
-              onClick={handleBulkDelete}
-              disabled={bulkDeleting || selectedStudentIds.length === 0}
-              className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm font-medium disabled:opacity-50"
-            >
-              <Trash2 size={16} /> 
-              {bulkDeleting ? 'Đang xóa...' : `Xóa đã chọn (${selectedStudentIds.length})`}
-            </button>
-          )}
-
           {canCreateStudent && (
             <button
               onClick={() => setShowCreateModal(true)}
               className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
             >
               <Plus size={16} /> Tạo mới
-            </button>
-          )}
-
-          {isAdmin && (
-            <button
-              onClick={() => setShowLegacyImportModal(true)}
-              className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium"
-            >
-              <BookOpen size={16} /> Import buổi học cũ
             </button>
           )}
         </div>
@@ -695,7 +627,7 @@ export const StudentManager: React.FC<StudentManagerProps> = ({
         {/* Student List */}
         <div className={`${selectedStudent ? 'lg:col-span-2' : 'lg:col-span-1'} bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden`}>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-600">
+            <table className="w-full whitespace-nowrap text-left text-sm text-gray-600 [&_th]:px-2 [&_td]:px-2 lg:[&_th]:px-3 lg:[&_td]:px-3">
                 <thead className="bg-gray-50 text-xs uppercase font-semibold text-gray-500 sticky top-0 z-10">
                 <tr>
                     <th className="px-4 py-3 bg-gray-50 w-12 text-center">
@@ -1143,59 +1075,6 @@ export const StudentManager: React.FC<StudentManagerProps> = ({
           onClose={() => setShowCreateModal(false)}
           onSubmit={handleCreateStudent}
         />
-      )}
-
-      {/* Post-Creation Options Modal */}
-      {showPostCreateModal && newlyCreatedStudent && (
-        <ModalPortal>
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden">
-            <div className="p-5 border-b border-gray-200 bg-gradient-to-r from-green-50 to-emerald-50">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
-                  <User className="text-white" size={20} />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900">Tạo học viên thành công!</h3>
-                  <p className="text-sm text-green-600">{newlyCreatedStudent.fullName}</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="p-5">
-              <p className="text-gray-600 mb-4">Bạn muốn tiếp tục với học viên này như thế nào?</p>
-              
-              <div className="space-y-3">
-                {/* Option 1: Ghi danh thủ công */}
-                <button
-                  onClick={handlePostCreateEnroll}
-                  className="w-full p-4 border-2 border-gray-200 rounded-xl hover:border-indigo-400 hover:bg-indigo-50 transition-all text-left group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center group-hover:bg-indigo-200">
-                      <UserPlus className="text-indigo-600" size={20} />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-gray-900">Ghi danh thủ công</p>
-                      <p className="text-sm text-gray-500">Thêm buổi học, chọn lớp, ngày bắt đầu</p>
-                    </div>
-                  </div>
-                </button>
-                
-              </div>
-            </div>
-            
-            <div className="p-4 border-t border-gray-200 bg-gray-50">
-              <button
-                onClick={() => { setShowPostCreateModal(false); setNewlyCreatedStudent(null); }}
-                className="w-full px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-medium"
-              >
-                Để sau
-              </button>
-            </div>
-          </div>
-        </div>
-        </ModalPortal>
       )}
 
       {/* Edit Student Modal */}

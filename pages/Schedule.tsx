@@ -1005,17 +1005,17 @@ export const Schedule: React.FC = () => {
   return (
     <div className="flex flex-col min-h-[calc(100vh-120px)] print:h-auto print:block">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 p-4 rounded-xl shadow-lg print:hidden">
-        <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 p-4 rounded-xl shadow-lg print:hidden">
+        <div className="contents">
           {/* Branch Selector - Redesigned with color */}
-          <div className="bg-white/20 backdrop-blur-sm rounded-lg px-4 py-2 flex items-center gap-3">
-            <div className={`w-3 h-3 rounded-full ${selectedBranchData?.color || 'bg-gray-500'} ring-2 ring-white/50`}></div>
-            <MapPin className="text-white/80" size={18} />
+          <div className="bg-white/20 backdrop-blur-sm rounded-lg h-10 min-w-[185px] flex-1 flex items-center gap-2 px-2">
+            <div className={`h-2.5 w-2.5 shrink-0 rounded-full ${selectedBranchData?.color || 'bg-gray-500'} ring-2 ring-white/50`}></div>
+            <MapPin className="shrink-0 text-white/80" size={18} />
             <span className="text-white/90 text-sm font-medium">Cơ sở:</span>
             <select
               value={selectedBranch}
               onChange={(e) => setSelectedBranch(e.target.value)}
-              className="bg-white text-gray-800 border-0 rounded-md px-3 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer"
+              className="bg-white text-gray-800 border-0 rounded-md h-8 min-w-0 flex-1 px-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer"
             >
               {branches.length === 0 && <option value="">-- Chưa có cơ sở --</option>}
               {branchOptions.map(b => (
@@ -1025,14 +1025,14 @@ export const Schedule: React.FC = () => {
           </div>
 
           {/* Search Input */}
-          <div className="relative">
+          <div className="relative min-w-[135px] flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Tìm lớp học..."
-              className="bg-white text-gray-800 border-0 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-white/50 w-48"
+              className="bg-white text-gray-800 border-0 rounded-lg h-10 w-full pl-8 pr-7 text-sm focus:outline-none focus:ring-2 focus:ring-white/50"
             />
             {searchTerm && (
               <button
@@ -1045,28 +1045,28 @@ export const Schedule: React.FC = () => {
           </div>
 
           {/* Week Navigator */}
-          <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-2 py-1">
-            <button onClick={prevWeek} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
+          <div className="flex h-10 shrink-0 items-center gap-1 bg-white/20 backdrop-blur-sm rounded-lg px-1">
+            <button onClick={prevWeek} className="p-1 hover:bg-white/20 rounded-lg transition-colors">
               <ChevronLeft size={20} className="text-white" />
             </button>
-            <span className="text-sm font-medium text-white min-w-[180px] text-center">
+            <span className="text-sm font-medium text-white text-center">
               {weekDisplay}
             </span>
-            <button onClick={nextWeek} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
+            <button onClick={nextWeek} className="p-1 hover:bg-white/20 rounded-lg transition-colors">
               <ChevronRight size={20} className="text-white" />
             </button>
           </div>
         </div>
 
         {/* Filters Row */}
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="contents">
           {/* Teacher Filter */}
-          <div className="bg-white/20 backdrop-blur-sm rounded-lg px-3 py-1.5 flex items-center gap-2">
-            <User className="text-white/80" size={16} />
+          <div className="bg-white/20 backdrop-blur-sm rounded-lg h-10 min-w-[128px] flex-1 flex items-center gap-1.5 px-2">
+            <User className="shrink-0 text-white/80" size={16} />
             <select
               value={filterTeacher}
               onChange={(e) => setFilterTeacher(e.target.value)}
-              className="bg-white text-gray-800 border-0 rounded-md px-2 py-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer min-w-[120px]"
+              className="bg-white text-gray-800 border-0 rounded-md h-8 min-w-0 flex-1 px-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer"
             >
               <option value="ALL">Tất cả GV</option>
               {uniqueTeachers.map(t => (
@@ -1076,12 +1076,12 @@ export const Schedule: React.FC = () => {
           </div>
 
           {/* Assistant Filter */}
-          <div className="bg-white/20 backdrop-blur-sm rounded-lg px-3 py-1.5 flex items-center gap-2">
-            <User className="text-white/80" size={16} />
+          <div className="bg-white/20 backdrop-blur-sm rounded-lg h-10 min-w-[128px] flex-1 flex items-center gap-1.5 px-2">
+            <User className="shrink-0 text-white/80" size={16} />
             <select
               value={filterAssistant}
               onChange={(e) => setFilterAssistant(e.target.value)}
-              className="bg-white text-gray-800 border-0 rounded-md px-2 py-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer min-w-[120px]"
+              className="bg-white text-gray-800 border-0 rounded-md h-8 min-w-0 flex-1 px-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer"
             >
               <option value="ALL">Tất cả TG</option>
               {uniqueAssistants.map(a => (
@@ -1091,12 +1091,12 @@ export const Schedule: React.FC = () => {
           </div>
 
           {/* Room Filter */}
-          <div className="bg-white/20 backdrop-blur-sm rounded-lg px-3 py-1.5 flex items-center gap-2">
-            <Home className="text-white/80" size={16} />
+          <div className="bg-white/20 backdrop-blur-sm rounded-lg h-10 min-w-[128px] flex-1 flex items-center gap-1.5 px-2">
+            <Home className="shrink-0 text-white/80" size={16} />
             <select
               value={filterRoom}
               onChange={(e) => setFilterRoom(e.target.value)}
-              className="bg-white text-gray-800 border-0 rounded-md px-2 py-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer min-w-[100px]"
+              className="bg-white text-gray-800 border-0 rounded-md h-8 min-w-0 flex-1 px-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer"
             >
               <option value="ALL">Tất cả phòng</option>
               {uniqueRooms.map(r => (
@@ -1108,7 +1108,7 @@ export const Schedule: React.FC = () => {
           {/* Print Button */}
           <button 
             onClick={handlePrint}
-          className="flex items-center gap-2 bg-white text-indigo-700 px-4 py-2 rounded-lg hover:bg-indigo-50 text-sm font-bold shadow-md transition-colors"
+          className="flex h-10 shrink-0 items-center gap-2 bg-white text-indigo-700 px-3 rounded-lg hover:bg-indigo-50 text-sm font-bold shadow-md transition-colors"
         >
           <Printer size={16} />
           In TKB

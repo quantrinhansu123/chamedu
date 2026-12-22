@@ -1,6 +1,7 @@
 import { collection, doc, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot, writeBatch, runTransaction, arrayUnion, Timestamp, db } from '@/src/utils/legacyFirestoreStub';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Edit, Trash2, Eye, EyeOff, AlertTriangle, X, Phone, Building2, Key } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Eye, EyeOff, AlertTriangle, X, Phone, Building2, Key, MoreHorizontal } from 'lucide-react';
+import { PortalDropdown } from '../components/portal-dropdown';
 import { Staff, StaffRole } from '../types';
 import { useStaff } from '../src/hooks/useStaff';
 import { usePermissions } from '../src/hooks/usePermissions';
@@ -73,6 +74,13 @@ export const StaffManager: React.FC = () => {
   const [savingAccount, setSavingAccount] = useState(false);
   const [selectedStaffIds, setSelectedStaffIds] = useState<string[]>([]);
   const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [actionMenuStaffId, setActionMenuStaffId] = useState<string | null>(null);
+  const [actionMenuAnchor, setActionMenuAnchor] = useState<DOMRect | null>(null);
+
+  const closeActionMenu = () => {
+    setActionMenuStaffId(null);
+    setActionMenuAnchor(null);
+  };
 
   const { canDelete } = usePermissions();
   const canDeleteStaff = canDelete('staff');
@@ -538,26 +546,6 @@ export const StaffManager: React.FC = () => {
           <p className="text-sm text-gray-500">Quản lý thông tin nhân viên, giáo viên, trợ giảng</p>
         </div>
         <div className="flex items-center gap-3 flex-wrap justify-end">
-          <ImportExportButtons
-            data={staff}
-            prepareExport={prepareStaffExport}
-            exportFileName="DanhSachNhanVien"
-            fields={STAFF_FIELDS}
-            mapping={STAFF_MAPPING}
-            onImport={handleImportStaff}
-            templateFileName="MauNhapNhanVien"
-            entityName="nhân viên"
-          />
-          {canDeleteStaff && (
-            <button
-              onClick={handleBulkDelete}
-              disabled={bulkDeleting || selectedStaffIds.length === 0}
-              className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm font-medium disabled:opacity-50"
-            >
-              <Trash2 size={16} />
-              {bulkDeleting ? 'Đang xóa...' : `Xóa đã chọn (${selectedStaffIds.length})`}
-            </button>
-          )}
           <button 
             onClick={handleCreate}
             className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
@@ -604,7 +592,8 @@ export const StaffManager: React.FC = () => {
 
       {/* Table */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <table className="w-full text-left text-sm text-gray-600">
+        <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm text-gray-600 whitespace-nowrap">
           <thead className="bg-gray-50 text-xs uppercase font-semibold text-gray-500">
             <tr>
               {canDeleteStaff && (
@@ -698,28 +687,62 @@ export const StaffManager: React.FC = () => {
                   </div>
                 </td>
                 <td className="px-6 py-4 text-right">
-                  <div className="flex items-center justify-end gap-2">
+                  <div className="flex items-center justify-end">
                     <button
-                      onClick={() => handleManageAccount(s)}
-                      className={`p-2 transition-colors ${(s as any).uid ? 'text-green-500 hover:text-green-700' : 'text-gray-400 hover:text-amber-600'}`}
-                      title={(s as any).uid ? 'Đổi mật khẩu' : 'Tạo tài khoản'}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (actionMenuStaffId === s.id) {
+                          closeActionMenu();
+                        } else {
+                          setActionMenuStaffId(s.id);
+                          setActionMenuAnchor(e.currentTarget.getBoundingClientRect());
+                        }
+                      }}
+                      className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                      title="Thao tác"
+                      aria-label={`Thao tác ${s.name}`}
                     >
-                      <Key size={16} />
+                      <MoreHorizontal size={18} />
                     </button>
-                    <button
-                      onClick={() => handleEdit(s)}
-                      className="p-2 text-gray-400 hover:text-indigo-600 transition-colors"
-                      title="Sửa"
+                    <PortalDropdown
+                      isOpen={actionMenuStaffId === s.id}
+                      onClose={closeActionMenu}
+                      anchorRect={actionMenuAnchor}
                     >
-                      <Edit size={16} />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(s.id, s.name)}
-                      className="p-2 text-gray-400 hover:text-red-600 transition-colors"
-                      title="Xóa"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          closeActionMenu();
+                          handleManageAccount(s);
+                        }}
+                        className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-50 flex items-center gap-2 ${(s as any).uid ? 'text-gray-700' : 'text-amber-600'}`}
+                      >
+                        <Key size={14} className={(s as any).uid ? 'text-green-500' : 'text-amber-500'} />
+                        {(s as any).uid ? 'Đổi mật khẩu' : 'Tạo tài khoản'}
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          closeActionMenu();
+                          handleEdit(s);
+                        }}
+                        className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                      >
+                        <Edit size={14} className="text-indigo-500" />
+                        Sửa
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          closeActionMenu();
+                          handleDelete(s.id, s.name);
+                        }}
+                        className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                      >
+                        <Trash2 size={14} />
+                        Xóa
+                      </button>
+                    </PortalDropdown>
                   </div>
                 </td>
               </tr>
@@ -732,6 +755,7 @@ export const StaffManager: React.FC = () => {
             )}
           </tbody>
         </table>
+        </div>
 
         {/* Footer */}
         <div className="px-6 py-3 border-t border-gray-100 bg-gray-50 flex justify-between items-center">

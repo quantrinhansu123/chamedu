@@ -184,16 +184,6 @@ export const CurriculumManager: React.FC = () => {
             >
               <Settings size={16} /> Chương trình
             </button>
-            <ImportExportButtons
-              data={curriculums}
-              prepareExport={prepareCurriculumExport}
-              exportFileName="DanhSachGoiHoc"
-              fields={CURRICULUM_FIELDS}
-              mapping={CURRICULUM_MAPPING}
-              onImport={handleImportCurriculum}
-              templateFileName="MauNhapGoiHoc"
-              entityName="gói học"
-            />
             <button
               onClick={() => { setEditingCurriculum(null); setShowModal(true); }}
               className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 text-sm font-medium"

@@ -564,16 +564,6 @@ export const ContractList: React.FC = () => {
           Danh sách hợp đồng
         </h2>
         <div className="flex items-center gap-3 flex-wrap justify-end">
-          <ImportExportButtons
-            data={filteredContracts}
-            prepareExport={prepareContractExport}
-            exportFileName="DanhSachHopDong"
-            fields={CONTRACT_FIELDS}
-            mapping={CONTRACT_MAPPING}
-            onImport={handleImportContracts}
-            templateFileName="MauNhapHopDong"
-            entityName="hợp đồng"
-          />
           <button
             onClick={() => navigate('/finance/contracts/create')}
             className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm font-medium"

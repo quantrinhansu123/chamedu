@@ -148,6 +148,28 @@ export class AuthService {
     await supabase.auth.signOut().catch(() => undefined);
   }
 
+  /**
+   * Refresh staff profile (role/position) for an existing session.
+   * Fixes stale localStorage sessions created before the staff record existed,
+   * which otherwise fall back to the restricted "tro_giang" role.
+   */
+  static async refreshStaffData(authUser: AuthUser): Promise<AuthUser | null> {
+    if (!authUser?.uid) return null;
+    const staffData =
+      (await this.getStaffByUid(authUser.uid)) ||
+      (authUser.email ? await this.getStaffByEmail(authUser.email) : null);
+    if (!staffData) return null;
+
+    const updated: AuthUser = {
+      ...authUser,
+      role: staffData.role || authUser.role,
+      displayName: authUser.displayName || staffData.name || null,
+      staffData,
+    };
+    this.saveSession(updated);
+    return updated;
+  }
+
   static async registerStaff(
     email: string,
     password: string,

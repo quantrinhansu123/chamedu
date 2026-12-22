@@ -161,19 +161,19 @@ export const Login: React.FC = () => {
                       : 'top-4 text-base text-gray-500'
                   }`}
                 >
-                  Địa chỉ email
+                  Tên đăng nhập hoặc email
                 </label>
                 <div className="relative">
                   <input
                     id="email"
-                    type="email"
+                    type="text"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     onFocus={() => setEmailFocused(true)}
                     onBlur={() => setEmailFocused(false)}
                     className="w-full px-4 py-4 bg-white border-2 border-gray-200 rounded-lg focus:outline-none focus:border-[#F7B500] transition-all text-gray-900 shadow-sm hover:border-gray-300"
                     required
-                    autoComplete="email"
+                    autoComplete="username"
                   />
                   <Mail 
                     size={20} 
